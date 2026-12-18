@@ -16,9 +16,22 @@ builder.Services.AddSession(options =>
 });
 builder.Services.AddHttpContextAccessor();
 
-// In-memory data services
-builder.Services.AddSingleton<IProductService, ProductService>();   // product catalogue (static list)
-builder.Services.AddSingleton<IOrderStore, OrderStore>();           // orders kept in memory
+// Admin sign-in (cookie based)
+builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Admin/Login";
+        options.AccessDeniedPath = "/Admin/Login";
+        options.Cookie.Name = ".Amba.Admin";
+        options.Cookie.HttpOnly = true;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+
+// Data services (JSON files in App_Data)
+builder.Services.AddSingleton<IProductService, ProductService>();   // App_Data/products.json
+builder.Services.AddSingleton<IOrderStore, OrderStore>();           // App_Data/orders.json
+builder.Services.AddSingleton<IAdminUserStore, AdminUserStore>();   // App_Data/admins.json
 builder.Services.AddSingleton<IMessageStore, MessageStore>();       // contact messages kept in memory
 builder.Services.AddScoped<ICartService, CartService>();            // per-visitor cart (session)
 
@@ -34,6 +47,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
