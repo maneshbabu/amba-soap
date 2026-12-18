@@ -44,9 +44,12 @@ All data is stored as JSON in `App_Data/` (outside `wwwroot`, so it is not serve
 - `orders.json` - customer orders, including per-item `dispatched` and `dispatchDate`
 - `admins.json` - admin logins (salted PBKDF2 password hashes, never plain text)
 
-On first run a default admin is created: username `admin`, password `Admin@123`. Change it before going live.
-To set a new password, delete `App_Data/admins.json` after changing `DefaultPassword` in `Services/AdminUserStore.cs`, or replace the entry's `salt`/`passwordHash` using `AdminUserStore.CreateUser`.
+In Development, the first run creates a default admin: username `admin`, password `Admin@123`.
+In Production, set `Admin__Username` and `Admin__Password` as environment secrets to enable admin sign-in; without them, no admin account is created.
+To reset the admin account, remove `App_Data/admins.json` and restart the app with the desired credentials configured.
 Back up `App_Data/` regularly; it contains customer details.
+
+The Render free service uses an ephemeral filesystem. JSON-backed products, orders, and admin data in `App_Data/` can be lost when the service restarts or redeploys. Use persistent storage or an external database before relying on it for real orders.
 
 ## Note
 Cosmetic soap descriptions avoid medical claims. Replace the sample address, phone and email with real business details.

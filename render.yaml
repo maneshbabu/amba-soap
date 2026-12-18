@@ -6,3 +6,8 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /
+    envVars:
+      - key: Admin__Username
+        sync: false
+      - key: Admin__Password
+        sync: false
