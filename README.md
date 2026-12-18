@@ -16,32 +16,37 @@ dotnet run
 Open the URL shown in the console (https://localhost:7155 by default).
 In Visual Studio: open `AmbaSoap.csproj` (File > Open > Project) and press F5.
 
-## Deploy for free on Render
-The repository includes a `Dockerfile` and `render.yaml` for a free Render web service named `amba`.
-To deploy, push this project to a GitHub repository, then create a Blueprint in the Render dashboard
-and connect that repository. Render will read `render.yaml` and build the site from the Dockerfile.
-If the service name is unavailable, choose another name in the Blueprint.
-
-Render's free service may spin down while idle. This app stores carts, orders, and contact messages
-in memory, so those records are not durable and can be lost when the service restarts.
-
 ## Pages
 | URL                    | Page                              |
 |------------------------|-----------------------------------|
 | /                      | Home                              |
-| /Products              | All soaps (with search `?q=neem`) |
+| /Products              | All products (`?q=neem`, `?category=Floor Cleaner`) |
 | /Products/Details/1    | Product details                   |
 | /Home/Ingredients      | Herbs and ingredients             |
 | /Home/About            | Our story                         |
 | /Cart                  | Shopping cart                     |
 | /Cart/Checkout         | Checkout (Cash on Delivery)       |
 | /Contact               | Contact form                      |
+| /Admin/Login           | Admin sign-in                     |
+| /Admin                 | Order management (admin only)     |
+| /Admin/Report          | Order report for the chosen filter |
+| /Admin/Products        | Edit prices / hide products        |
 
 ## Where to change things
-- Products, prices, colours: `Services/ProductService.cs`
+- Products, prices, colours: `App_Data/products.json` (created from the defaults in `Services/ProductService.cs` on first run, then the JSON file is the source of truth; delete it to reseed)
 - Shipping rule (free above Rs. 499, else Rs. 49): `Services/CartService.cs`
 - Colours/fonts: `wwwroot/css/site.css` (CSS variables at the top)
 - Contact details in footer: `Views/Shared/_Layout.cshtml`, `Views/Contact/Index.cshtml`
+
+## Admin and JSON data
+All data is stored as JSON in `App_Data/` (outside `wwwroot`, so it is not served to browsers):
+- `products.json` - product catalogue
+- `orders.json` - customer orders, including per-item `dispatched` and `dispatchDate`
+- `admins.json` - admin logins (salted PBKDF2 password hashes, never plain text)
+
+On first run a default admin is created: username `admin`, password `Admin@123`. Change it before going live.
+To set a new password, delete `App_Data/admins.json` after changing `DefaultPassword` in `Services/AdminUserStore.cs`, or replace the entry's `salt`/`passwordHash` using `AdminUserStore.CreateUser`.
+Back up `App_Data/` regularly; it contains customer details.
 
 ## Note
 Cosmetic soap descriptions avoid medical claims. Replace the sample address, phone and email with real business details.
