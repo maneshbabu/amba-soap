@@ -16,6 +16,9 @@ dotnet run
 Open the URL shown in the console (https://localhost:7155 by default).
 In Visual Studio: open `AmbaSoap.csproj` (File > Open > Project) and press F5.
 
+## Deploy to Render
+This repository includes a Render Blueprint in `render.yaml`. Connect the repository in Render and deploy the Blueprint; the service is named `ambasoap` and serves at https://ambasoap.onrender.com. Set `Admin__Username` and `Admin__Password` as Render environment secrets before enabling admin sign-in.
+
 ## Pages
 | URL                    | Page                              |
 |------------------------|-----------------------------------|
