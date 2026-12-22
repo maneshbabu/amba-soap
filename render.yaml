@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: amba
+    name: ambasoap
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
